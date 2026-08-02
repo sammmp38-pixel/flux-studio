@@ -640,6 +640,16 @@
     transition: opacity 0.6s ease, transform 0.6s ease;
   }
   .reveal.visible { opacity: 1; transform: none; }
+
+  /* KEYBOARD ACCESSIBILITY FOCUS INDICATORS */
+  :focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 4px !important;
+  }
+  .form-input:focus-visible, .form-select:focus-visible, .form-textarea:focus-visible, .figma-input:focus-visible {
+    border-color: var(--accent) !important;
+    outline-offset: 2px !important;
+  }
 </style>
 </head>
 <body>
@@ -763,28 +773,28 @@
     <div class="figma-layout">
       <!-- Steps -->
       <div class="figma-steps">
-        <div class="step active" onclick="setStep(this, 0)">
+        <div class="step active" role="button" tabindex="0" aria-pressed="true" onclick="setStep(this, 0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setStep(this, 0)}">
           <div class="step-num">1</div>
           <div>
             <h4>Tell Us Your Vision</h4>
             <p>Fill the form below with your business details, style preferences, and goals. Takes 3 minutes.</p>
           </div>
         </div>
-        <div class="step" onclick="setStep(this, 1)">
+        <div class="step" role="button" tabindex="0" aria-pressed="false" onclick="setStep(this, 1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setStep(this, 1)}">
           <div class="step-num">2</div>
           <div>
             <h4>AI Generates Your Brief</h4>
             <p>Claude AI analyzes your inputs and creates a detailed design brief + ad strategy in seconds.</p>
           </div>
         </div>
-        <div class="step" onclick="setStep(this, 2)">
+        <div class="step" role="button" tabindex="0" aria-pressed="false" onclick="setStep(this, 2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setStep(this, 2)}">
           <div class="step-num">3</div>
           <div>
             <h4>Figma Design Delivered</h4>
             <p>Our designers build your Figma prototype. You get a shareable link to review and give feedback.</p>
           </div>
         </div>
-        <div class="step" onclick="setStep(this, 3)">
+        <div class="step" role="button" tabindex="0" aria-pressed="false" onclick="setStep(this, 3)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setStep(this, 3)}">
           <div class="step-num">4</div>
           <div>
             <h4>We Build & Launch</h4>
@@ -811,8 +821,8 @@
             </div>
           </div>
           <div class="figma-input-bar">
-            <input class="figma-input" id="chat-input" placeholder="e.g. I run a clothing store in Rajkot..." onkeydown="if(event.key==='Enter') sendMessage()"/>
-            <button class="figma-send" onclick="sendMessage()">→</button>
+            <input class="figma-input" id="chat-input" placeholder="e.g. I run a clothing store in Rajkot..." onkeydown="if(event.key==='Enter') sendMessage()" aria-label="Describe your business for design brief"/>
+            <button class="figma-send" onclick="sendMessage()" aria-label="Send message">→</button>
           </div>
           <div id="ai-loading" style="display:none; text-align:center; padding:12px; font-size:13px; color:rgba(248,247,244,0.4); font-family:'JetBrains Mono',monospace; letter-spacing:0.5px;">
             ✦ generating your brief...
@@ -910,29 +920,29 @@
       </div>
     </div>
 
-    <div>
+    <form onsubmit="event.preventDefault(); submitForm();">
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">Your Name</label>
-          <input class="form-input" type="text" placeholder="Rahul Sharma" id="f-name"/>
+          <label class="form-label" for="f-name">Your Name <span style="color: var(--accent2);">*</span></label>
+          <input class="form-input" type="text" placeholder="Rahul Sharma" id="f-name" required aria-required="true"/>
         </div>
         <div class="form-group">
-          <label class="form-label">Business Name</label>
-          <input class="form-input" type="text" placeholder="My Business" id="f-biz"/>
+          <label class="form-label" for="f-biz">Business Name <span style="color: var(--accent2);">*</span></label>
+          <input class="form-input" type="text" placeholder="My Business" id="f-biz" required aria-required="true"/>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">Phone / WhatsApp</label>
+          <label class="form-label" for="f-phone">Phone / WhatsApp</label>
           <input class="form-input" type="tel" placeholder="+91 9876543210" id="f-phone"/>
         </div>
         <div class="form-group">
-          <label class="form-label">City</label>
+          <label class="form-label" for="f-city">City</label>
           <input class="form-input" type="text" placeholder="Rajkot, Bargarh..." id="f-city"/>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Service Needed</label>
+        <label class="form-label" for="f-service">Service Needed</label>
         <select class="form-select" id="f-service">
           <option value="" disabled selected>Select a service</option>
           <option>Website Design</option>
@@ -944,16 +954,16 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Tell Us About Your Project</label>
+        <label class="form-label" for="f-msg">Tell Us About Your Project</label>
         <textarea class="form-textarea" placeholder="Describe your business, what you want to achieve, any design preferences..." id="f-msg"></textarea>
       </div>
-      <button class="form-submit" onclick="submitForm()">
+      <button type="submit" class="form-submit">
         🚀 Send & Get Your Free Figma Moodboard
       </button>
       <div class="success-msg" id="success-msg">
         ✅ Request received! We'll WhatsApp you within 4 hours with your free Figma moodboard.
       </div>
-    </div>
+    </form>
   </div>
 </section>
 
@@ -977,14 +987,18 @@
 
   // Step selector
   function setStep(el, idx) {
-    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.step').forEach(s => {
+      s.classList.remove('active');
+      s.setAttribute('aria-pressed', 'false');
+    });
     el.classList.add('active');
+    el.setAttribute('aria-pressed', 'true');
   }
 
   // Contact form
   function submitForm() {
-    const name = document.getElementById('f-name').value;
-    const biz = document.getElementById('f-biz').value;
+    const name = document.getElementById('f-name').value.trim();
+    const biz = document.getElementById('f-biz').value.trim();
     if (!name || !biz) {
       alert('Please fill in at least your name and business name.');
       return;
